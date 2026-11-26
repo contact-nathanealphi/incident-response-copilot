@@ -1,0 +1,84 @@
+name: CI — Incident Response Copilot
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      split:
+        description: "Golden set split for full eval (tuning, held_out, all)"
+        required: true
+        default: "held_out"
+      limit:
+        description: "Max cases per ablation config"
+        required: true
+        default: "10"
+
+jobs:
+  unit-and-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check src app tests scripts evals
+
+      - name: Static security scan with bandit
+        run: bandit -r src app -ll -q
+
+      - name: Dependency vulnerability audit with pip-audit
+        run: pip-audit -r requirements.txt
+
+      - name: Generate deterministic synthetic dataset and SQLite DB
+        run: python scripts/generate_data.py
+
+      - name: Run zero-token deterministic pytest suite
+        run: pytest -v
+
+  full-eval:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate data and populate Gemini embeddings
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/generate_data.py
+          python -m src.ingestion --embed
+
+      - name: Run full Agentic RAG ablation evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python evals/run_full_eval.py --split "${{ inputs.split }}" --limit "${{ inputs.limit }}"
+
+      - name: Upload evaluation artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/

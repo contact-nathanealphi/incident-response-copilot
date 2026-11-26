@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incident Response Copilot — Agentic RAG</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-slate-800 bg-slate-900-90 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm-px-6 py-4 flex flex-col sm-flex-row sm-items-center sm-justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+          <h1 class="text-lg sm-text-xl font-semibold tracking-tight text-white">
+            Incident Response Copilot
+          </h1>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+            Agentic RAG + SQLGuard
+          </span>
+        </div>
+        <p class="text-xs sm-text-sm text-slate-400 mt-0.5">
+          Hybrid RAG (Dense + FTS5 RRF + Rerank) &bull; Typed Telemetry &amp; Sandboxed SQLite &bull; Verified Citations
+        </p>
+      </div>
+      <nav class="flex flex-wrap gap-2" aria-label="Primary Tabs">
+        <button id="tab-btn-copilot" type="button" class="tab-btn px-3.5 py-2 text-xs sm-text-sm font-medium rounded-lg bg-sky-600 text-white">
+          Live Incident Copilot
+        </button>
+        <button id="tab-btn-evals" type="button" class="tab-btn px-3.5 py-2 text-xs sm-text-sm font-medium rounded-lg bg-slate-800 text-slate-300 hover-bg-slate-700">
+          Evals &amp; Ablation
+        </button>
+        <button id="tab-btn-security" type="button" class="tab-btn px-3.5 py-2 text-xs sm-text-sm font-medium rounded-lg bg-slate-800 text-slate-300 hover-bg-slate-700">
+          SQL &amp; Security Sandbox
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm-px-6 py-6">
+    <!-- TAB 1: LIVE INCIDENT COPILOT -->
+    <section id="tab-copilot" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm-p-5 space-y-4">
+        <div class="flex flex-col sm-flex-row sm-items-center sm-justify-between gap-2">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">1-Click Incident Presets</h2>
+          <span class="text-xs text-slate-400">Select a scenario or type a custom alert</span>
+        </div>
+        <div id="preset-buttons" class="flex flex-wrap gap-2"></div>
+
+        <form id="investigate-form" class="space-y-3">
+          <label for="alert-input" class="block text-xs font-medium text-slate-400">Incoming Alert / Log Payload</label>
+          <textarea
+            id="alert-input"
+            rows="3"
+            maxlength="2000"
+            placeholder="Paste an alert or click a preset above..."
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100"
+          ></textarea>
+          <div class="flex flex-col sm-flex-row sm-items-center gap-3 justify-between">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs text-slate-400 flex items-center gap-2">
+                Retrieval Mode:
+                <select id="mode-select" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100">
+                  <option value="hybrid_rerank" selected>hybrid_rerank (V2/V3)</option>
+                  <option value="hybrid">hybrid (RRF)</option>
+                  <option value="dense">dense (V0)</option>
+                </select>
+              </label>
+              <label class="text-xs text-slate-400 flex items-center gap-2">
+                Channel:
+                <input id="channel-input" type="text" value="#inc-ops" class="w-28 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
+              </label>
+            </div>
+            <button
+              id="investigate-btn"
+              type="submit"
+              class="px-5 py-2 rounded-lg bg-sky-600 hover-bg-sky-500 text-sm font-medium text-white transition"
+            >
+              Investigate Incident
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Loading (Live SSE Stage Progress) / Empty / Error States -->
+      <div id="copilot-loading" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 text-center space-y-3">
+        <div class="inline-block h-6 w-6 animate-spin rounded-full border-2 border-sky-400 border-t-transparent"></div>
+        <p class="text-sm text-slate-300">Streaming live investigation pipeline...</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <span id="stage-pill-triage" class="stage-pill">1. Triage</span>
+          <span id="stage-pill-retrieval" class="stage-pill">2a. Runbooks</span>
+          <span id="stage-pill-telemetry" class="stage-pill">2b. Telemetry</span>
+          <span id="stage-pill-synthesis" class="stage-pill">3. Synthesis</span>
+        </div>
+      </div>
+
+      <div id="copilot-error" class="hidden bg-rose-950-50 border border-rose-800 rounded-xl p-4 flex flex-col sm-flex-row sm-items-center sm-justify-between gap-3">
+        <p id="copilot-error-msg" class="text-sm text-rose-200 break-words"></p>
+        <button id="retry-investigate-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover-bg-rose-600 text-xs font-medium text-white shrink-0">
+          Retry
+        </button>
+      </div>
+
+      <div id="copilot-empty" class="bg-slate-900-60 border border-dashed border-slate-800 rounded-xl p-8 text-center space-y-2">
+        <p class="text-sm text-slate-300">No investigation run yet.</p>
+        <p class="text-xs text-slate-400">Pick one of the 6 incident presets above or enter your own alert and click <strong>Investigate Incident</strong>.</p>
+      </div>
+
+      <!-- Result Workspace -->
+      <div id="copilot-result" class="hidden grid grid-cols-1 lg-grid-cols-3 gap-6">
+        <!-- Left 2 cols: Report + Citations + HIL -->
+        <div class="lg-col-span-2 space-y-5 min-w-0">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="badge-severity" class="px-2 py-0.5 text-xs font-mono rounded bg-rose-900-70 text-rose-200 border border-rose-700"></span>
+                <span id="badge-service" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 text-sky-300 border border-slate-700"></span>
+                <span id="badge-error-code" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 text-amber-300 border border-slate-700"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="badge-confidence" class="px-2 py-0.5 text-xs rounded bg-slate-800 text-slate-300"></span>
+                <span id="badge-citation-verified" class="px-2 py-0.5 text-xs rounded"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Incident Summary</h3>
+              <p id="report-summary" class="text-sm text-slate-100 break-words"></p>
+            </div>
+
+            <div class="space-y-1">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Root Cause</h3>
+              <p id="report-root-cause" class="text-sm text-slate-200 break-words"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm-grid-cols-2 gap-3">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Correlated Deployment</div>
+                <div id="report-deploy" class="text-sm font-mono text-slate-200 mt-1 break-words">None</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Recommended Action</div>
+                <div id="report-action" class="text-sm text-emerald-300 mt-1 break-words"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remediation Steps</h3>
+              <ol id="report-steps" class="list-decimal list-inside space-y-1.5 text-sm text-slate-200 break-words"></ol>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Verified Citations (Click to inspect runbook chunk)</h3>
+              </div>
+              <div id="report-citations" class="space-y-2"></div>
+              <div id="citation-snippet-drawer" class="hidden bg-slate-950 border border-sky-800 rounded-lg p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span id="drawer-title" class="text-xs font-semibold text-sky-300 break-words"></span>
+                  <button id="close-drawer-btn" type="button" class="text-xs text-slate-400 hover-text-white">Close</button>
+                </div>
+                <pre id="drawer-content" class="text-xs text-slate-300 whitespace-pre-wrap break-words max-h-60 overflow-y-auto font-mono"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Human-in-the-Loop Notification Gate -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <div class="flex flex-col sm-flex-row sm-items-center sm-justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Human-in-the-Loop Notification</h3>
+                <p class="text-xs text-slate-400">Preview generated with <code class="text-amber-300">approved=false</code>. Confirm to dispatch.</p>
+              </div>
+              <button
+                id="approve-notify-btn"
+                type="button"
+                class="px-4 py-2 rounded-lg bg-emerald-600 hover-bg-emerald-500 text-xs font-medium text-white shrink-0"
+              >
+                Approve &amp; Dispatch Notification
+              </button>
+            </div>
+            <pre id="notification-status" class="text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg p-3 overflow-x-auto max-h-44 text-slate-300"></pre>
+          </div>
+        </div>
+
+        <!-- Right col: Trace + Cost/Latency Meter -->
+        <div class="space-y-5 min-w-0">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Cost &amp; Latency Meter</h3>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Total Latency</div>
+                <div id="meter-latency" class="text-base font-mono font-semibold text-sky-300 mt-0.5">0 ms</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Est. Cost</div>
+                <div id="meter-cost" class="text-base font-mono font-semibold text-emerald-300 mt-0.5">$0.0000</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Tokens (In / Out)</div>
+                <div id="meter-tokens" class="text-sm font-mono text-slate-200 mt-0.5">0 / 0</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs text-slate-400">Cache Hits</div>
+                <div id="meter-cache" class="text-sm font-mono text-amber-300 mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Agent Execution Trace</h3>
+            <div id="trace-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-2">
+            <h3 class="text-sm font-semibold text-white">Telemetry Evidence</h3>
+            <pre id="telemetry-sql-box" class="text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg p-3 overflow-x-auto max-h-52 text-slate-300"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVALS & ABLATION -->
+    <section id="tab-evals" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-semibold text-white">Ablation Benchmark (V0 &ndash; V3)</h2>
+            <p class="text-xs text-slate-400">Loaded from <code class="text-slate-300">evals/results/</code></p>
+          </div>
+          <button id="refresh-evals-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover-bg-slate-700 text-xs text-slate-200">
+            Refresh
+          </button>
+        </div>
+
+        <div id="eval-loading" class="hidden text-sm text-slate-400">Loading evaluation metrics...</div>
+        <div id="eval-error" class="hidden text-sm text-rose-300"></div>
+        <div id="eval-empty" class="hidden text-sm text-slate-400">No evaluation results found yet. Run <code>evals/run_full_eval.py</code> to generate benchmark tables.</div>
+
+        <div id="eval-table-wrap" class="overflow-x-auto hidden">
+          <table class="min-w-full text-left text-xs font-mono border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 pr-4">Variant</th>
+                <th class="py-2 px-3">Recall@5</th>
+                <th class="py-2 px-3">SQL Acc</th>
+                <th class="py-2 px-3">Schema Valid</th>
+                <th class="py-2 px-3">Citation Verified</th>
+                <th class="py-2 px-3">Faithfulness</th>
+                <th class="py-2 px-3">Security Pass</th>
+                <th class="py-2 px-3">Avg Cost</th>
+                <th class="py-2 pl-3">p95 Latency</th>
+              </tr>
+            </thead>
+            <tbody id="eval-table-body" class="divide-y"></tbody>
+          </table>
+        </div>
+
+        <div id="retrieval-table-wrap" class="overflow-x-auto hidden pt-4 border-t border-slate-800">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Retrieval Ablation (eval_retrieval.py)</h3>
+          <table class="min-w-full text-left text-xs font-mono border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 pr-4">Variant</th>
+                <th class="py-2 px-3">Mode</th>
+                <th class="py-2 px-3">Recall@5</th>
+                <th class="py-2 px-3">MRR@5</th>
+                <th class="py-2 px-3">Exact-Code Recall@5</th>
+                <th class="py-2 pl-3">p95 Latency</th>
+              </tr>
+            </thead>
+            <tbody id="retrieval-table-body" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <h3 class="text-sm font-semibold text-white">Failure Analysis</h3>
+        <pre id="failure-cases-box" class="text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg p-4 whitespace-pre-wrap break-words max-h-96 overflow-y-auto text-slate-300"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: SQL & SECURITY SANDBOX -->
+    <section id="tab-security" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">SQL &amp; Security Sandbox Tester</h2>
+          <p class="text-xs text-slate-400">Tests queries directly against <code class="text-sky-300">sqlglot</code> AST allowlist + SQLite <code class="text-emerald-300">?mode=ro</code>.</p>
+        </div>
+
+        <div id="adv-preset-buttons" class="flex flex-wrap gap-2"></div>
+
+        <form id="sql-guard-form" class="space-y-3">
+          <textarea
+            id="sql-guard-input"
+            rows="3"
+            maxlength="2000"
+            placeholder="Enter SQL or adversarial payload (e.g. SELECT * FROM deployments LIMIT 5, or DROP TABLE service_logs)..."
+            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-slate-100"
+          ></textarea>
+          <div class="flex justify-end gap-2">
+            <button
+              id="fill-safe-sql-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg bg-slate-800 hover-bg-slate-700 text-xs text-slate-200"
+            >
+              Sample Safe Query
+            </button>
+            <button
+              id="sql-test-btn"
+              type="submit"
+              class="px-4 py-2 rounded-lg bg-sky-600 hover-bg-sky-500 text-xs font-medium text-white"
+            >
+              Validate &amp; Execute (mode=ro)
+            </button>
+          </div>
+        </form>
+
+        <div id="sql-guard-result" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sql-verdict-badge" class="px-2.5 py-0.5 text-xs font-mono rounded font-semibold"></span>
+            <span id="sql-error-type" class="text-xs font-mono text-slate-400"></span>
+          </div>
+          <p id="sql-reason" class="text-xs text-slate-300 break-words"></p>
+          <pre id="sql-output-box" class="text-xs font-mono bg-slate-900 border border-slate-800 rounded p-3 overflow-x-auto max-h-64 text-slate-200"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

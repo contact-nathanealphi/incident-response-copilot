@@ -1,0 +1,857 @@
+[
+  {
+    "id": "GS-001",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: order-service pods in prod entering CrashLoopBackOff with Reason=OOMKilled and Exit Code 137 since 08:23Z.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-002",
+    "split": "tuning",
+    "alert_text": "[Prometheus Alertmanager] order-service container_memory_working_set_bytes reached 99.4% of 2048Mi limit; pods killing repeatedly.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-003",
+    "split": "tuning",
+    "alert_text": "[Kubernetes Event] Warning OOMKilling pod order-api-pod-2: Memory cgroup out of memory, container killed with EXIT_137.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-004",
+    "split": "tuning",
+    "alert_text": "[Slack #inc-ops] Hey team, order-service latency hit 1.8s and memory graph looks like a sawtooth dropping right after deploy v2.14.0.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-005",
+    "split": "held_out",
+    "alert_text": "[Grafana] order-service mem_pct > 95% with repeated pod restarts and 30% error rate around 08:30Z.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-006",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] Invoice PDF export workers in order-service keep dying with SIGKILL (exit 137) under normal morning load.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-007",
+    "split": "held_out",
+    "alert_text": "[API Gateway] 5xx spike from order-service; pod events show OOMKilled on pdf_invoice_cache allocation surge.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-008",
+    "split": "held_out",
+    "alert_text": "[Alertmanager] order-service heap & RSS growth +180MB/min starting shortly after 08:15Z release.",
+    "expected_error_code": "OOMKilled",
+    "expected_doc_titles": [
+      "Runbook: OOMKilled (Exit Code 137) Emergency Triage & Rollback",
+      "Runbook: Order Service Memory Leak Profiling & Heap Limits",
+      "Postmortem: Order Service OOMKilled After v2.14.0 Invoice Cache Deploy"
+    ],
+    "expected_service": "order-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Verify OOMKilled and Exit Code 137 on order-service pods via kubectl describe.",
+      "Correlate memory ramp with deployment dep-ord-20261110-01 (v2.14.0) at 08:15Z.",
+      "Execute kubectl rollout undo deployment/order-service to restore pre-leak image.",
+      "Replace unbounded PDF invoice cache with a bounded LRU cache and monitor mem_pct below 65%."
+    ]
+  },
+  {
+    "id": "GS-009",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: inventory-service raising DB_POOL_EXHAUSTED timeout waiting for connection after 5000ms.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-010",
+    "split": "tuning",
+    "alert_text": "[Alertmanager] PostgreSQL SQLSTATE 53300 too_many_connections reported by inventory-service; p95 latency at 4100ms.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-011",
+    "split": "tuning",
+    "alert_text": "[Slack #sre-triage] Warehouse SKU search on inventory-service stalled; active pool connections pinned at 100/100 since 08:58Z.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-012",
+    "split": "tuning",
+    "alert_text": "[Grafana] inventory-service error_rate_pct jumped to 42% and p95_latency_ms > 3.5s right after v3.8.2 rollout.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-013",
+    "split": "held_out",
+    "alert_text": "[Database Monitor] Long-running LIKE '%SKU%' sequential scans on sku_catalog exhausting pg-inventory-01 slots (SQLSTATE_53300).",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-014",
+    "split": "held_out",
+    "alert_text": "[API Gateway] Stock reservation calls to inventory-service failing with DB_POOL_EXHAUSTED and 5s timeouts around 09:10Z.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-015",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] High DB wait queue in inventory-service: 84 threads blocked acquiring Hikari connection.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-016",
+    "split": "held_out",
+    "alert_text": "[Alertmanager] inventory-service database pool saturation 100% and error rate 38% following 08:50Z deploy.",
+    "expected_error_code": "DB_POOL_EXHAUSTED",
+    "expected_doc_titles": [
+      "Runbook: DB_POOL_EXHAUSTED (SQLSTATE 53300) Connection Pool Recovery",
+      "Runbook: Identifying and Terminating Slow Queries in PostgreSQL",
+      "Postmortem: Inventory Service DB_POOL_EXHAUSTED From Unindexed Query"
+    ],
+    "expected_service": "inventory-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Query pg_stat_activity to confirm active queries blocking on SQLSTATE 53300 and pool starvation.",
+      "Correlate spike with inventory-service deployment v3.8.2 (dep-inv-20261110-01) at 08:50Z.",
+      "Terminate runaway leading-wildcard LIKE queries via pg_terminate_backend and roll back v3.8.2.",
+      "Enforce database statement_timeout and add a GIN trigram index before re-enabling SKU search."
+    ]
+  },
+  {
+    "id": "GS-017",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: catalog-service logging REDIS_ECONNREFUSED to 10.42.8.15:6379 while origin DB CPU hits 96%.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-018",
+    "split": "tuning",
+    "alert_text": "[Alertmanager] catalog-service CACHE_STAMPEDE alert: cache hit rate collapsed to 0% and pg-catalog-read CPU > 94%.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-019",
+    "split": "tuning",
+    "alert_text": "[Slack #inc-ops] Product detail pages timing out on catalog-service; logs full of connection refused on Redis port 6379 around 09:35Z.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-020",
+    "split": "tuning",
+    "alert_text": "[Grafana] catalog-service cpu_pct spiked from 28% to 95.8% and p95 jumped to 2500ms even though no code shipped recently.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-021",
+    "split": "tuning",
+    "alert_text": "[Kubernetes Event] redis-catalog-01 restarted; catalog-service throwing REDIS_ECONNREFUSED and flooding PostgreSQL.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-022",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] Cache cluster unreachable from catalog-service (connection refused 6379); DB read replica CPU saturated.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-023",
+    "split": "held_out",
+    "alert_text": "[Alertmanager] Sudden catalog-service latency surge (2.4s) with 1,400+ concurrent uncached origin queries per second.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-024",
+    "split": "held_out",
+    "alert_text": "[API Gateway] catalog-service returning degraded responses after Redis primary went offline at 09:30Z.",
+    "expected_error_code": "REDIS_ECONNREFUSED",
+    "expected_doc_titles": [
+      "Runbook: REDIS_ECONNREFUSED Failover & Cache Stampede Protection",
+      "Runbook: Mitigating Database CPU Saturation During Redis Outage",
+      "Postmortem: Catalog Service Cache Stampede After Redis Primary Restart"
+    ],
+    "expected_service": "catalog-service",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Confirm no recent catalog-service deployment caused the outage (last deploy was > 48h prior).",
+      "Check Redis primary connectivity and Sentinel master status to handle failover.",
+      "Enable singleflight request coalescing and short L1 stale fallback to relieve PostgreSQL CPU.",
+      "Warm hot product keys with jittered TTLs to prevent secondary cache stampedes."
+    ]
+  },
+  {
+    "id": "GS-025",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: checkout-service emitting HTTP_502_UPSTREAM_CRASH on 48% of requests since 10:06Z.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-026",
+    "split": "tuning",
+    "alert_text": "[Envoy Ingress] Upstream prematurely closed connection (HTTP 502 Bad Gateway) from checkout-app-pod workers.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-027",
+    "split": "tuning",
+    "alert_text": "[Slack #checkout-oncall] Guest checkout users seeing 502 errors right after v4.3.1 went live at 10:02Z; workers crashing on promo parser.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-028",
+    "split": "tuning",
+    "alert_text": "[Alertmanager] checkout-service error_rate_pct at 52% with HTTP 502 responses and rapid worker PID restarts.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-029",
+    "split": "held_out",
+    "alert_text": "[Grafana] Sudden jump in HTTP_502 on checkout-service starting 10:06Z; logs show AttributeError NoneType on promo_code.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-030",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] checkout-service worker processes segfaulting/crashing mid-request for guest carts after recent release.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-031",
+    "split": "held_out",
+    "alert_text": "[API Gateway] 502 Bad Gateway spike isolated to checkout-service around 10:15Z; p95 latency climbed to 1900ms.",
+    "expected_error_code": "HTTP_502_UPSTREAM_CRASH",
+    "expected_doc_titles": [
+      "Runbook: HTTP_502_UPSTREAM_CRASH Upstream Worker Crash Triage",
+      "Runbook: Checkout Service Canary Rollback & Core Dump Capture",
+      "Postmortem: Checkout Service HTTP 502 Null Pointer Crash in v4.3.1"
+    ],
+    "expected_service": "checkout-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect previous pod logs and Envoy 502 traces to confirm upstream worker crash on null promo_code.",
+      "Correlate crash onset (10:06Z) with checkout-service deployment v4.3.1 (dep-chk-20261110-01) at 10:02Z.",
+      "Capture crash traceback and roll back checkout-service to v4.3.0 immediately.",
+      "Add null checks and guest-checkout integration tests before re-shipping promo parser."
+    ]
+  },
+  {
+    "id": "GS-032",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: payment-service hitting PAYMENT_429_RATE_LIMIT from acquirer PSP with 45% error rate.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-033",
+    "split": "tuning",
+    "alert_text": "[Alertmanager] payment-service receiving HTTP 429 Too Many Requests; outbound calls spiked 8x after 10:35Z deploy.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-034",
+    "split": "tuning",
+    "alert_text": "[Slack #payments] Card authorizations failing with HTTP 429 and retry attempt 9/10 logs flooding payment-worker-pod.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-035",
+    "split": "tuning",
+    "alert_text": "[Grafana] payment-service p95_latency_ms surged to 3300ms and CPU reached 78% during sustained rate-limit retry storm.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-036",
+    "split": "held_out",
+    "alert_text": "[API Gateway] Checkout payment step failing with PSP quota exceeded (HTTP_429) around 10:48Z.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-037",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] payment-service ignoring Retry-After header and hammering external gateway in tight retry loop.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-038",
+    "split": "held_out",
+    "alert_text": "[Alertmanager] Elevated 429 rate-limit failures and DLQ backlog growth on payment-service post v2.9.5.",
+    "expected_error_code": "PAYMENT_429_RATE_LIMIT",
+    "expected_doc_titles": [
+      "Runbook: PAYMENT_429_RATE_LIMIT Circuit Breaker & Backoff Enforcement",
+      "Runbook: Payment Gateway Quota Recovery & Dead-Letter Replay",
+      "Postmortem: Payment Service 429 Retry Storm Without Exponential Backoff"
+    ],
+    "expected_service": "payment-service",
+    "expected_deploy_correlation": true,
+    "reference_remediation_points": [
+      "Inspect payment-service logs for HTTP 429 and unthrottled retry loop multiplying outbound RPS.",
+      "Correlate retry storm with payment-service v2.9.5 deploy (dep-pay-20261110-01) at 10:35Z.",
+      "Roll back v2.9.5 and enforce exponential backoff with jitter respecting Retry-After.",
+      "Replay dead-letter payment queue at a throttled rate using idempotency keys."
+    ]
+  },
+  {
+    "id": "GS-039",
+    "split": "tuning",
+    "alert_text": "[PagerDuty] CRITICAL: auth-gateway rejecting 58% of inter-service RPCs with JWT_EXPIRED_401 while p95 latency stays 24ms.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-040",
+    "split": "tuning",
+    "alert_text": "[Alertmanager] Sudden HTTP 401 spike on auth-gateway starting 11:15Z; error_rate_pct > 50% with flat CPU and sub-30ms latency.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-041",
+    "split": "tuning",
+    "alert_text": "[Slack #platform-auth] Internal services failing auth-gateway JWT validation (kid not found and exp delta -95s); no recent auth deploy.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-042",
+    "split": "tuning",
+    "alert_text": "[Grafana] auth-gateway fast-rejecting service tokens with HTTP_401 Unauthorized after automated JWKS rotation.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-043",
+    "split": "held_out",
+    "alert_text": "[PagerDuty] Inter-service calls failing JWT verification due to +95s clock drift on auth-gw-pod nodes.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-044",
+    "split": "held_out",
+    "alert_text": "[API Gateway] High volume of 401 Unauthorized responses from auth-gateway around 11:25Z despite normal 25ms response time.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  },
+  {
+    "id": "GS-045",
+    "split": "held_out",
+    "alert_text": "[Alertmanager] auth-gateway JWT_EXPIRED_401 surge across order-service and checkout-service callers.",
+    "expected_error_code": "JWT_EXPIRED_401",
+    "expected_doc_titles": [
+      "Runbook: JWT_EXPIRED_401 Inter-Service Auth & JWKS Rotation Recovery",
+      "Runbook: Diagnosing NTP Clock Skew & Token Validation Failures",
+      "Postmortem: Auth Gateway JWT_EXPIRED_401 Outage From Key Rotation & Clock Skew"
+    ],
+    "expected_service": "auth-gateway",
+    "expected_deploy_correlation": false,
+    "reference_remediation_points": [
+      "Rule out a recent auth-gateway deployment (last deploy v5.1.0 was > 60h prior).",
+      "Verify JWKS endpoint kid overlap and check for cached stale keys on auth-gateway.",
+      "Inspect node NTP synchronization (chronyc tracking) and step clocks to fix +95s skew.",
+      "Refresh JWKS caches and enforce a 24-hour key overlap window on automated rotations."
+    ]
+  }
+]

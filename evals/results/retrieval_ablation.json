@@ -1,0 +1,51 @@
+{
+  "split": "held_out",
+  "num_cases": 20,
+  "embedding_sync": {
+    "total": 72,
+    "skipped_unchanged": 72,
+    "hydrated_from_cache": 0,
+    "embedded_via_api": 0
+  },
+  "results": [
+    {
+      "variant": "V0_dense",
+      "mode": "dense",
+      "num_cases": 20,
+      "exact_error_code_cases": 6,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "exact_error_code_recall_at_5": 1.0,
+      "exact_error_code_mrr_at_5": 1.0,
+      "avg_latency_ms": 5.66,
+      "p95_latency_ms": 6.31,
+      "api_cost_usd": 0.0
+    },
+    {
+      "variant": "V1_hybrid",
+      "mode": "hybrid",
+      "num_cases": 20,
+      "exact_error_code_cases": 6,
+      "recall_at_5": 0.9667,
+      "mrr_at_5": 1.0,
+      "exact_error_code_recall_at_5": 1.0,
+      "exact_error_code_mrr_at_5": 1.0,
+      "avg_latency_ms": 8.09,
+      "p95_latency_ms": 8.61,
+      "api_cost_usd": 0.0
+    },
+    {
+      "variant": "V2_hybrid_rerank",
+      "mode": "hybrid_rerank",
+      "num_cases": 20,
+      "exact_error_code_cases": 6,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "exact_error_code_recall_at_5": 1.0,
+      "exact_error_code_mrr_at_5": 1.0,
+      "avg_latency_ms": 6982.34,
+      "p95_latency_ms": 11917.37,
+      "api_cost_usd": 0.012191
+    }
+  ]
+}

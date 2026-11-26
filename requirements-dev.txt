@@ -1,0 +1,4 @@
+# Development, linting, and supply-chain security tools for CI
+ruff>=0.6.0
+bandit>=1.7.9
+pip-audit>=2.7.3
